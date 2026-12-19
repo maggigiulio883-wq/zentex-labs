@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+.test-output/
+.env*
+*.log
+/GG-Code-Vorschau.png
+/GG-Labs.png

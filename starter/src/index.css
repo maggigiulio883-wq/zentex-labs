@@ -1,0 +1,63 @@
+body {
+  font: 16px system-ui, sans-serif;
+  background: #0c0e18;
+  color: #f0f3ff;
+}
+
+.app {
+  max-width: 900px;
+  padding: 2rem;
+  margin: auto;
+  text-align: center;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #78fcc3;
+  font-weight: bold;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(2rem, 6vw, 4rem);
+  letter-spacing: -0.05em;
+}
+
+p {
+  color: #abb0c3;
+}
+
+.planets {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin: 2rem 0 3rem;
+}
+
+button {
+  background: #222638;
+  border: none;
+  border-radius: 2rem;
+  padding: 0.75rem 1.4rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed=true] {
+  background: #78fcc3;
+  color: #0c0e18;
+}
+
+.planet {
+  width: min(250px, 60vw);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  box-shadow: inset -50px -35px 70px #080921, 0 0 80px #7982ff30;
+  background-image: repeating-linear-gradient(
+    158deg, transparent, #ffffff2a 12%, transparent 20%
+  );
+}
