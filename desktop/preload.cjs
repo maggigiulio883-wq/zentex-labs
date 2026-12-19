@@ -1,5 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron')
-const methods = ['exportChat','init','open','refresh','read','save','mkdir','search','git','showFolder',
+const methods = ['account','authSetup','login','logout','exportChat','init','open','refresh','read','save','mkdir','search','git','showFolder',
   'settings','configure','models','send','cancel','saveHistory','terminal','input','resize',
   'stopTerminal','windowAction','dirty']
 const api = {}

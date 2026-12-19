@@ -61,10 +61,13 @@ export function Models({config,active,close,save}:{config:Config,active:string,c
       <section>
         <h3><ProviderIcon size={24} id={id}/>{p.name}</h3>
         <p>{p.description}</p>
+        {p.cli&&<small>Die CLI läuft auf diesem PC mit deinem eigenen Konto. Anfragen können an den Cloud-Dienst des Anbieters gehen.</small>}
+        {id==='ollama'&&<small>Für lokale Verarbeitung wähle ein heruntergeladenes Modell auf 127.0.0.1. Cloud-Modelle können Daten an externe Server senden.</small>}
         {p.cli ? <div className={'cli-state '+(draft.installed||list?'ok':'')}>
           <span className="dot"/>{draft.installed||list?'CLI gefunden · Anmeldung beim Senden prüfen':'CLI nicht gefunden · Installation prüfen'}</div> :
           <>
             {p.url&&<label>API-Basis-URL<input value={draft.url||''} onChange={e=>{update({url:e.target.value});setList(null)}}/></label>}
+            {id==='ollama'&&<button className="textbtn" onClick={()=>{update({url:p.url,model:'',key:'',removeKey:!!draft.hasKey});setList(null);setDropdown(false)}}>Ollama auf diesem PC verwenden</button>}
             <label>API-Schlüssel{!p.needsKey&&' (optional)'}
               <span className="key-entry"><input type={show?'text':'password'} autoComplete="off" placeholder={draft.hasKey&&!draft.removeKey?'••••••••  gespeichert':'Schlüssel einfügen'} value={draft.key||''}
                 onChange={e=>update({key:e.target.value})}/>

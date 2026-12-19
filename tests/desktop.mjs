@@ -34,7 +34,7 @@ await once(mock,'listening')
 let app, page
 try {
   app=await _electron.launch({
-    ...(packaged?{executablePath:path.resolve('release/Zentex Labs/Zentex Labs.exe')}:{}),
+    ...(packaged?{executablePath:path.resolve(process.env.ZENTEX_TEST_EXE||'release/Zentex Labs/Zentex Labs.exe')}:{}),
     args:['--user-data-dir='+userData,...(packaged?[]:['.'])],timeout:22000
   })
   page=await app.firstWindow({timeout:18000})
@@ -48,6 +48,14 @@ try {
   assert.equal(await page.locator('.cm-line,.chip').count(),0)
   await page.waitForTimeout(500)
   await capture('home')
+  await button('Anmelden').click()
+  await capture('account')
+  for(const name of ['Apple','Google','GitHub'])assert(await button('Mit '+name+' anmelden').isDisabled())
+  await button('Auth0 einrichten').click()
+  await page.getByLabel('Auth0-Domain').fill('invalid.local')
+  await button('Speichern').click()
+  await page.getByRole('alert').waitFor()
+  await page.keyboard.press('Escape')
   await page.getByLabel('Nachricht').fill('Entwurf')
   await button('Code').click()
   await capture('lobby')

@@ -69,3 +69,9 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outl
 .home .zentex{height:clamp(142px,23vh,220px);margin-bottom:26px}
 @media(max-height:710px){.home .zentex,.zentex{height:112px;margin-bottom:15px}}
 @media(max-width:1110px){.app .brand{margin-right:7px;gap:4px}.app .brand b{font-size:16px}.app .project-btn{max-width:123px}}
+.account-button{color:var(--text);padding:7px 10px;margin-right:8px;max-width:145px;border:1px solid var(--border);border-radius:11px}
+.account .social{display:flex;width:100%;height:44px;font-size:14px;justify-content:space-between;margin:10px 0}
+.account code{font-size:12px;user-select:all}
+.account .error{color:#ffb29c}
+.account h3{overflow-wrap:anywhere}
+@media(max-width:1260px){.account-button span{display:none}.account-button{padding:6px;margin-right:2px}.app:not(.home) .modes button{min-width:72px}}

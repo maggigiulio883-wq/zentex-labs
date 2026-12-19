@@ -9,7 +9,12 @@ export type Config = {active:string,profiles:Record<string,Profile>}
 export type Git = {branch:string,changes:{name:string,status:string}[]}
 export type Result = {name:string,line:number,snippet:string}
 type Listener<T> = (fn:(part:T)=>void)=>()=>void
+export type Account={user?:{provider:string,name:string,expires:number},config?:{domain:string,clientId:string}}
 type API = {
+  account():Promise<Account>
+  authSetup(config:NonNullable<Account['config']>):Promise<Account>
+  login(provider:string):Promise<Account>
+  logout():Promise<Account>
   exportChat(text:string):Promise<boolean>
   init():Promise<Project>
   open(index?:number|'sample'):Promise<Project|null>

@@ -1,6 +1,16 @@
 # Zentex Labs
 
-[Windows x64 herunterladen](https://github.com/maggigiulio883-wq/zentex-labs/releases/latest/download/Zentex-Labs-Windows-x64.zip) · ZIP vollständig entpacken und `Zentex Labs.exe` starten. Die App ist nicht digital signiert.
+[Windows-Setup (x64)](https://github.com/maggigiulio883-wq/zentex-labs/releases/download/v1.1.0/Zentex-Labs-Setup-1.1.0-x64.exe) · [Portable ZIP](https://github.com/maggigiulio883-wq/zentex-labs/releases/latest/download/Zentex-Labs-Windows-x64.zip)
+
+Setup ausführen oder die ZIP vollständig entpacken und `Zentex Labs.exe` starten. Beide Varianten sind nicht digital signiert.
+
+## Eigene KI auf jedem PC
+
+Zentex Labs liefert weder Konten noch Modelle mit. Jedes Windows-Profil nutzt seine eigenen Einstellungen. Das optionale Zentex-Profil ist für die KI nicht erforderlich.
+
+- **Codex und Claude Code** separat auf dem eigenen PC installieren und mit dem eigenen Konto anmelden. Anschließend Zentex Labs neu starten und unter **KI-Verbindungen** die CLI wählen. Die Programme laufen lokal, die Modellanfragen können über den jeweiligen Cloud-Dienst laufen und Kosten verursachen.
+- **Lokale Modellberechnung** erfordert einen lokalen Modellserver. Ollama starten, ein passendes Modell herunterladen und in Zentex Labs unter **KI-Verbindungen → Ollama → Ollama auf diesem PC verwenden → Modelle laden** das heruntergeladene Modell auswählen. Für Offline-Nutzung keine Cloud-Modelle wählen.
+- **Gemini, Groq und weitere APIs** verwenden den eigenen API-Schlüssel und senden den gewählten Kontext an den jeweiligen Dienst.
 
 ![Zentex Labs](Zentex-Labs.png)
 
@@ -18,6 +28,16 @@ Mit **Strg + 1** öffnest du den freien Chat, mit **Strg + 2** dein Projekt. Bei
 4. Öffne eine Datei und stelle eine Frage. **Enter** sendet, **Umschalt + Enter** fügt einen Zeilenumbruch ein.
 
 ## Anbieter
+
+### Optionales Profil über Auth0
+
+1. In [Auth0](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-pkce/add-login-using-the-authorization-code-flow-with-pkce) eine **Native Application** anlegen. Authorization Code mit PKCE, Token Endpoint Authentication Method **None** und RS256 verwenden. Als Allowed Callback URL exakt `http://127.0.0.1:49371/oauth/callback` eintragen. Keine Wildcards.
+2. Unter Authentication → Social die Verbindungen mit den Standardnamen `google-oauth2`, `apple` und `github` einrichten und für die Anwendung aktivieren. Bei den Anbietern die jeweils von Auth0 vorgegebene HTTPS-Rückrufadresse registrieren. Die Schlüssel und Client Secrets der Anbieter ausschließlich in Auth0 hinterlegen.
+3. In Zentex Labs **Anmelden → Auth0 einrichten** öffnen. Nur die vertrauenswürdige Auth0-Domain ohne https:// und die öffentliche Client-ID eingeben. Noch nicht eingerichtete Installationen können lokal ohne Konto arbeiten.
+
+Die App prüft die Identität im Hauptprozess und hält das Profil maximal eine Stunde im Speicher. Sie fordert keine Offline-Berechtigung an. Lokales Abmelden beendet keine Browser-Sitzung. Ein Profil ist keine Zugriffssperre oder Synchronisierung. Verwende getrennte Windows-Konten, um lokale Daten verschiedener Nutzer zu trennen.
+
+### KI-Modelle
 
 | Anbieter | Einrichtung |
 | --- | --- |
@@ -66,5 +86,7 @@ npm ci --ignore-scripts
 node node_modules/electron/install.js
 npm start
 ```
+
+Für den Installer aus einem Git-Checkout zuerst `npm run stage`, dann `npm run setup` ausführen. Die Setup-Datei liegt unter `release/installer`.
 
 `npm test` prüft Dateizugriffe und Anbieter mit simulierten Antworten. `npm run package` erstellt die Windows-App. Beende vorher die laufende EXE. `node tests/desktop.mjs --release` startet sie in einem separaten Testprofil mit einem lokalen HTTP-Testserver. Die Tests erzeugen Screenshots und temporäre Profile unter `.test-output`.

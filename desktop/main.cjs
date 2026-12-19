@@ -32,6 +32,35 @@ function handle(name,fn) {
     }
   })
 }
+const auth = require('./auth.cjs')
+let session, pendingLogin
+function account(){
+  if(session && Date.now()>=session.expires) session=undefined
+  return {user:session,config:settings.auth}
+}
+handle('account',account)
+handle('authSetup',async input=>{
+  if(pendingLogin||session)throw Error('Beende zuerst die Anmeldung.')
+  const config=auth.validateConfig(input)
+  const choice=await dialog.showMessageBox(win,{type:'question',buttons:['Abbrechen','Verbinden'],
+    defaultId:0,cancelId:0,message:'Diesem Auth0-Projekt vertrauen?',
+    detail:config.domain+'\nNur eigene oder vertrauenswürdige Auth0-Projekte verwenden. Der Betreiber erhält deine Profildaten.'})
+  if(choice.response===1){settings.auth=config;await persist()}
+  return account()
+})
+handle('login',async provider=>{
+  if(pendingLogin||account().user||!settings.auth)throw Error('Prüfe die Kontoeinstellungen.')
+  pendingLogin=new AbortController()
+  const signal=AbortSignal.any([pendingLogin.signal,AbortSignal.timeout(180000)])
+  try{
+    const user=await auth.login(settings.auth,provider,signal,url=>shell.openExternal(url))
+    signal.throwIfAborted()
+    session=user
+    win.focus()
+    return account()
+  }finally{pendingLogin=undefined}
+})
+handle('logout',()=>{pendingLogin?.abort();session=undefined;return account()})
 function emit(name,data) {
   if (!win?.isDestroyed()) win.webContents.send(name,data)
 }
@@ -218,6 +247,7 @@ async function launch() {
     if (dirty && dialog.showMessageBoxSync(win,{type:'question',title:'Zentex Labs',
       message:'Ungespeicherte Änderungen verwerfen?',buttons:['Zurück','Verwerfen'],defaultId:0,cancelId:0})!==1)
       return event.preventDefault()
+    pendingLogin?.abort()
     controller?.abort()
     stopTerminal()
   })

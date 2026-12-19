@@ -40,7 +40,10 @@ function findCLI(id) {
   if (!cli(id)) return null
   const windows = process.platform === 'win32'
   const dirs = [...(process.env.PATH || '').split(path.delimiter),
-    path.join(os.homedir(), '.local', 'bin'), path.join(process.env.APPDATA || '', 'npm')]
+    path.join(os.homedir(), '.local', 'bin'), path.join(process.env.APPDATA || '', 'npm'),
+    path.join(os.homedir(),'.cargo','bin'),path.join(os.homedir(),'scoop','shims'),
+    path.join(process.env.LOCALAPPDATA || '', 'Microsoft','WinGet','Links'),
+    path.join(process.env.ProgramFiles || '', 'nodejs')]
   for (const dir of dirs) {
     if (!path.isAbsolute(dir)) continue
     const binary = path.join(dir, windows ? id+'.exe' : id)

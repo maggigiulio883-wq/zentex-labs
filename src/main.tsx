@@ -9,6 +9,7 @@ import {Explorer,Palette,Review,type Action} from './Explorer'
 import {CodeEditor,language,states} from './Editor'
 import {Models} from './Models'
 import Chat from './Chat'
+import AccountButton from './Account'
 import './styles.css'
 import './assistant.css'
 import './dialogs.css'
@@ -246,6 +247,7 @@ function App(){
       </>}
       <button className="command" aria-label="Datei oder Befehl suchen" title="Suchen (Strg+K)" onClick={()=>setModal('palette')}><Search size={16}/></button>
       <div className="spacer"/>
+      <AccountButton open={modal==='account'} show={()=>setModal('account')} close={close}/>
       {(start||chatMode)&&<IconButton title="Einstellungen" className="home-settings" onClick={()=>setModal('preferences')}><Settings size={19}/></IconButton>}
       <div className="layouts"><IconButton title="Fokusmodus (Strg+Shift+Z)" active={zen} onClick={()=>{expand(false);setZen(!zen)}}><Scan size={16}/></IconButton>
         <IconButton title="Seitenleiste (Strg+B)" active={showLeft} onClick={()=>{setLeft(!showLeft);expand(false)}}><PanelLeft size={16}/></IconButton>
@@ -362,8 +364,9 @@ function App(){
       <label>Schriftgröße im Editor · {size} px<input type="range" min="11" max="22" value={size} onChange={e=>setSize(Number(e.target.value))}/></label>
       <label className="row"><input type="checkbox" checked={wrap} onChange={e=>wordWrap(e.target.checked)}/>Lange Zeilen umbrechen</label>
       <button className="secondary connections" onClick={()=>showModels()}><Boxes size={19}/>KI-Verbindungen<div className="spacer"/><ChevronRight size={17}/></button>
-      <p>Zentex Labs 1.0 · Windows</p>
+      <p>Zentex Labs 1.1 · Windows</p>
     </Modal>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
+
