@@ -1,5 +1,9 @@
 # Zentex Labs
 
+[Windows x64 herunterladen](https://github.com/maggigiulio883-wq/zentex-labs/releases/latest/download/Zentex-Labs-Windows-x64.zip) · ZIP vollständig entpacken und `Zentex Labs.exe` starten. Die App ist nicht digital signiert.
+
+![Zentex Labs](Zentex-Labs.png)
+
 Zentex Labs ist ein lokaler Code-Editor für Windows x64 mit einem gemeinsamen Chat für verschiedene KI-Anbieter.
 
 ## Chat und Code

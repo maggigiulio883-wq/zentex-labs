@@ -96,14 +96,16 @@ async function runCLI(id, config, messages, signal, emit) {
   } finally { await fs.rm(cwd, {force:true,recursive:true}).catch(()=>{}) }
 }
 
-async function request(id, config, key, route, signal, body) {
+async function request(id, config, key, route, signal, body, native=false) {
   const {url} = validate(id, config)
   if (endpoints[id] && !key) throw Error('Bitte hinterlege zuerst einen API-Schlüssel.')
   const headers = { 'Content-Type': 'application/json' }
-  if (key) headers.Authorization = 'Bearer '+key
+  if (native) headers['x-goog-api-key'] = key
+  else if (key) headers.Authorization = 'Bearer '+key
   let response
   try {
-    response = await fetch(url+'/'+route, {method:body?'POST':'GET',headers,redirect:'error',
+    const base = native ? 'https://generativelanguage.googleapis.com/v1beta' : url
+    response = await fetch(base+'/'+route, {method:body?'POST':'GET',headers,redirect:'error',
       body:body ? JSON.stringify(body) : undefined,signal})
   } catch (e) {
     signal.throwIfAborted()
@@ -112,7 +114,17 @@ async function request(id, config, key, route, signal, body) {
   }
   if (!response.ok) {
     if (id === 'gemini' && response.status === 404 && body) {
-      throw Error('HTTP 404 · Gemini findet „'+body.model+'“ für diesen Chat nicht. Öffne „Anbieter prüfen“ → „Modelle laden“ und wähle ein verfügbares Gemini-Textmodell.')
+      if (!native && /^[\w.-]+$/.test(config.model)) {
+        const parts = m=>({text:m.content})
+        const system = body.messages.filter(m=>m.role==='system').map(parts)
+        const contents = body.messages.filter(m=>m.role!=='system').map(m=>({
+          role:m.role==='assistant'?'model':'user',parts:[parts(m)]
+        }))
+        return request(id,config,key,'models/'+config.model+':generateContent',signal,
+          {contents,systemInstruction:system.length?{parts:system}:undefined},true)
+      }
+      const hint=config.model==='gemini-2.5-flash-lite'?' Google setzt für dieses Modell frühere Gemini-2.5-Nutzung voraus.':''
+      throw Error('HTTP 404 · „'+config.model+'“ ist nicht verfügbar.'+hint+' Wähle über „Modelle laden“ ein anderes Textmodell.')
     }
     const data = await response.json().catch(()=>({}))
     let message = data?.error?.message || data?.message || response.statusText
@@ -175,7 +187,9 @@ async function complete(id, settings, key, messages, signal, emit) {
     await readStream(response,output)
   } else {
     const data = await response.json()
-    output(data.choices?.[0]?.message?.content)
+    if(id==='gemini' && data.candidates) {
+      for(const part of data.candidates[0]?.content?.parts||[]) if(!part.thought) output(part.text)
+    } else output(data.choices?.[0]?.message?.content)
   }
   if (!count) throw Error('Keine Textantwort. Prüfe das Modell und die Streaming-Einstellung.')
 }

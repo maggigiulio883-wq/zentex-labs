@@ -67,6 +67,17 @@ export default function Chat({visible,openProject,project,file,docs,selection,co
   const [error,setError]=useState('')
   const [stream,setStream]=useState('')
   const [retry,setRetry]=useState('')
+  const [alternatives,setAlternatives]=useState<string[]>([])
+  async function recoverGemini(){
+    try{
+      const ids=await api.models('gemini',config.profiles.gemini)
+      const choices=ids.filter(id=>id!==config.profiles.gemini.model &&
+        /^gemini-/.test(id)&&!/2\.5-|image|audio|tts|live|embed|robot|video|research/.test(id))
+        .sort((a,b)=>Number(b.includes('flash-lite'))-Number(a.includes('flash-lite')))
+      if(choices.length)setAlternatives(choices)
+      else settings('gemini')
+    }catch(e){setError(errorText(e))}
+  }
   const [savedError,setSavedError]=useState('')
   const [useSelection,setUseSelection]=useState(true)
   const area=useRef<HTMLTextAreaElement>(null)
@@ -120,6 +131,7 @@ export default function Chat({visible,openProject,project,file,docs,selection,co
     const question=input.trim()
     if(busy||locked.current||!question)return
     if(!available(config,active)){settings(active);return}
+    setAlternatives([])
     const label=modelName(config,active)
     setMenu('');setError('');setRetry('');setStream('')
     locked.current=true;stopped.current=false;setBusy(true)
@@ -232,6 +244,19 @@ export default function Chat({visible,openProject,project,file,docs,selection,co
           <div className="stream">{stream}</div></article>}
       </div>}
     {(error||savedError)&&<div className="chat-error"><div>{error||savedError}</div>
+      {active==='gemini'&&error.includes('404')&&(alternatives.length?
+        <label>Modell wechseln · Preise können abweichen
+          <select style={{display:'block',width:'100%',padding:6}} value="" onChange={async e=>{
+            if(!e.target.value)return
+            try{
+              setConfig(await api.configure('gemini',{...config.profiles.gemini,model:e.target.value}))
+              setAlternatives([]);setError('');focus()
+            }catch(err){setError(errorText(err))}
+          }}>
+            <option value="">Modell auswählen und danach erneut senden</option>
+            {alternatives.map(id=><option key={id}>{id}</option>)}
+          </select>
+        </label>:<button className="secondary" onClick={recoverGemini}>Modelle laden</button>)}
       <div className="row">{retry&&<button onClick={send}>Erneut versuchen</button>}<button onClick={()=>settings(active)}>Anbieter prüfen</button>
         <div className="spacer"/><IconButton title="Schließen" onClick={()=>{setError('');setSavedError('')}}><X size={14}/></IconButton></div></div>}
     <div className="compose-wrap">

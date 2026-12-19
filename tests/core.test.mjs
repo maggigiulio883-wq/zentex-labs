@@ -77,6 +77,7 @@ test('Gemini normalizes saved and listed resource names without changing other p
   let missing=false
   t.mock.method(globalThis,'fetch',async(url,params)=>{
     if(url.endsWith('/models'))return Response.json({data:[{id:saved.model},{id:model}]})
+    if(url.endsWith(':generateContent'))return new Response(null,{status:404})
     assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')
     assert.equal(JSON.parse(params.body).model,model)
     if(missing)return new Response(null,{status:404})
@@ -87,6 +88,22 @@ test('Gemini normalizes saved and listed resource names without changing other p
   await send()
   missing=true
   await assert.rejects(send(),/404.*gemini-2.5-flash.*Modelle laden/)
+})
+
+test('Flash Lite 404 retries the same model natively with chat history',async t=>{
+  let answer=''
+  t.mock.method(globalThis,'fetch',async(url,params)=>{
+    if(url.endsWith('/chat/completions'))return new Response(null,{status:404})
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent')
+    assert.equal(params.headers['x-goog-api-key'],'demo')
+    const body=JSON.parse(params.body)
+    assert.equal(body.systemInstruction.parts[0].text,'system')
+    assert.deepEqual(body.contents.map(m=>m.role),['user','model','user'])
+    return Response.json({candidates:[{content:{parts:[{thought:true,text:'hidden'},{text:'Antwort'}]}}]})
+  })
+  await complete('gemini',{model:'models/gemini-2.5-flash-lite'},'demo',
+    ['system','user','assistant','user'].map(role=>({role,content:role})),AbortSignal.timeout(2000),s=>answer+=s)
+  assert.equal(answer,'Antwort')
 })
 
 test('errors redact key and cancellation aborts the request',async t=>{

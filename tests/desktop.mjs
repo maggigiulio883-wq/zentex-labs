@@ -135,6 +135,26 @@ try {
   await page.getByLabel('Chats durchsuchen').fill('useState')
   await button('Lösen').waitFor()
   await button('Als Markdown exportieren').waitFor()
+  await app.evaluate(()=>{
+    const original=globalThis.fetch
+    globalThis.fetch=async (url,options)=>{
+      if(!url.startsWith('https://generativelanguage.googleapis.com/'))return original(url,options)
+      if(url.endsWith('/models'))return Response.json({data:[{id:'models/gemini-test-flash'}]})
+      if(options.body.includes('gemini-test-flash'))return Response.json({choices:[{message:{content:'Gemini recovered'}}]})
+      return new Response(null,{status:404})
+    }
+  })
+  await page.evaluate(()=>window.gg.configure('gemini',{key:'test-only',model:'models/gemini-2.5-flash-lite'}))
+  await page.reload()
+  await page.getByLabel('Nachricht').fill('Gemini-Test')
+  await button('Senden').click()
+  await button('Modelle laden').click()
+  await page.locator('.chat-error select').selectOption({label:'gemini-test-flash'})
+  await page.locator('.chat-error').waitFor({state:'hidden'})
+  assert.equal(await page.getByLabel('Nachricht').inputValue(),'Gemini-Test')
+  await button('Senden').click()
+  await page.getByText('Gemini recovered').waitFor()
+  console.log('Gemini 404, model switch and resend passed')
   assert.deepEqual(errors,[])
   console.log('Palette, editing, reload and encrypted history passed')
 } catch(err) {
